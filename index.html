@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pomo — a cheerful Pomodoro timer</title>
+  <meta name="description" content="A colorful Pomodoro timer: focus for 25 minutes, take a break, grow a little harvest of tomatoes every day. Works offline; everything stays on your device.">
+  <meta name="color-scheme" content="light">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('pomo:scheme')) ?? 'light'; } catch {}
+  </script>
+  <meta name="theme-color" content="#ffe3dc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1014" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pomo">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-mode="focus" data-status="idle" class="preload">
+  <div class="sky" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="brand" href="./">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 8.5c-6.6 0-12 4.4-12 10.4S9.4 29 16 29s12-4.1 12-10.1S22.6 8.5 16 8.5Z" fill="#ff4d4f"/>
+          <path d="M16 6v4.2M16 9.5c-2.2-2.4-5.3-2.6-7-1.6 2 .4 3.6 1.6 4.4 3M16 9.5c2.2-2.4 5.3-2.6 7-1.6-2 .4-3.6 1.6-4.4 3" fill="none" stroke="#2fb36d" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="10.5" cy="15.5" rx="2.4" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-30 10.5 15.5)"/>
+        </svg>
+        <span>Pomo</span>
+      </a>
+      <p class="credit">Made with ❤️ by <a href="https://mco.dev/">Marc</a><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All apps</a></p>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" id="open-stats" aria-label="Your stats" title="Your stats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>
+      </button>
+      <button class="icon-btn" type="button" id="open-about" aria-label="About" title="About">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r="0.6" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" type="button" id="open-settings" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M6 14.5v5" /><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="visually-hidden">Pomo timer</h1>
+
+    <fieldset class="modes" id="modes">
+      <legend class="visually-hidden">Timer</legend>
+      <label><input type="radio" name="mode" value="focus" checked><span>🍅 Focus</span></label>
+      <label><input type="radio" name="mode" value="short"><span>☕ Short break</span></label>
+      <label><input type="radio" name="mode" value="long"><span>🌴 Long break</span></label>
+    </fieldset>
+
+    <div class="dial" id="dial">
+      <progress class="ring" id="ring" max="1000" value="0" aria-label="Time elapsed"></progress>
+      <div class="knob-track" aria-hidden="true"><span class="knob"></span></div>
+      <div class="face" aria-hidden="true">
+        <svg class="mascot" id="mascot" viewBox="0 0 120 110">
+          <defs>
+            <radialGradient id="tom" cx="38%" cy="34%" r="75%">
+              <stop offset="0" stop-color="#ff8a7a"/>
+              <stop offset=".55" stop-color="#ff4d4f"/>
+              <stop offset="1" stop-color="#d7263d"/>
+            </radialGradient>
+          </defs>
+          <g class="m-body">
+            <ellipse cx="60" cy="104" rx="30" ry="4" class="m-shadow"/>
+            <path d="M60 26C33 26 12 43 12 65c0 22 20 36 48 36s48-14 48-36c0-22-21-39-48-39Z" fill="url(#tom)"/>
+            <ellipse cx="36" cy="48" rx="9" ry="5" fill="#fff" opacity=".45" transform="rotate(-32 36 48)"/>
+            <g class="m-leaves" fill="#2fb36d">
+              <path d="M60 30c-8-9-20-10-27-5 8 1 14 5 18 10Z"/>
+              <path d="M60 30c8-9 20-10 27-5-8 1-14 5-18 10Z"/>
+              <path d="M60 31c-3-6-1-12 4-16-1 5 0 10 2 15Z"/>
+            </g>
+            <path d="M60 22v-9" stroke="#2fb36d" stroke-width="5" stroke-linecap="round"/>
+            <g class="cheeks" fill="#ffb3b3" opacity=".8">
+              <ellipse cx="34" cy="72" rx="7" ry="4"/><ellipse cx="86" cy="72" rx="7" ry="4"/>
+            </g>
+            <g class="eyes eyes-open" fill="#3a1a1e">
+              <ellipse cx="46" cy="61" rx="5" ry="6.5"/><ellipse cx="74" cy="61" rx="5" ry="6.5"/>
+              <circle cx="47.6" cy="58.6" r="1.8" fill="#fff"/><circle cx="75.6" cy="58.6" r="1.8" fill="#fff"/>
+            </g>
+            <g class="eyes eyes-happy" fill="none" stroke="#3a1a1e" stroke-width="3.5" stroke-linecap="round">
+              <path d="M40 63q6-8 12 0"/><path d="M68 63q6-8 12 0"/>
+            </g>
+            <g class="eyes eyes-sleep" fill="none" stroke="#3a1a1e" stroke-width="3.5" stroke-linecap="round">
+              <path d="M40 60q6 6 12 0"/><path d="M68 60q6 6 12 0"/>
+            </g>
+            <path class="mouth mouth-focus" d="M54 76q6 5 12 0" fill="none" stroke="#3a1a1e" stroke-width="3.5" stroke-linecap="round"/>
+            <path class="mouth mouth-open" d="M52 74q8 0 16 0q-1 10-8 10t-8-10Z" fill="#3a1a1e"/>
+          </g>
+          <g class="zzz" fill="currentColor" font-weight="800" font-family="system-ui, sans-serif">
+            <text x="94" y="30" font-size="14">z</text><text x="103" y="18" font-size="11">z</text><text x="110" y="8" font-size="8">z</text>
+          </g>
+        </svg>
+        <div class="time" id="time">25:00</div>
+        <div class="label" id="label">Focus</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="round-btn" type="button" id="reset" aria-label="Restart this timer" title="Restart (R)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+      </button>
+      <button class="go-btn" type="button" id="go">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+        <span id="go-text">Start</span>
+      </button>
+      <button class="round-btn" type="button" id="skip" aria-label="Skip to the next timer" title="Skip (S)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13L14 12Z"/><path d="M18 5v14"/></svg>
+      </button>
+    </div>
+
+    <p class="message" id="message" aria-live="polite">Ready when you are.</p>
+
+    <label class="task">
+      <span class="visually-hidden">What are you working on?</span>
+      <span class="task-icon" aria-hidden="true">✏️</span>
+      <input type="text" id="task" placeholder="What are you working on?" maxlength="80" autocomplete="off" enterkeyhint="done">
+    </label>
+
+    <section class="harvest" aria-labelledby="h-harvest">
+      <div class="harvest-head">
+        <h2 id="h-harvest">Today's harvest</h2>
+        <p class="harvest-count"><b id="today-count">0</b> of <span id="goal">8</span></p>
+      </div>
+      <ol class="basket" id="basket" aria-label="Pomodoros finished today"></ol>
+      <p class="cycle" id="cycle-text"></p>
+    </section>
+  </main>
+
+  <footer class="foot">© 2026 Marc Cohen</footer>
+
+  <!-- Settings -->
+  <dialog id="settings" aria-labelledby="settings-title" closedby="any">
+    <header class="dialog-head">
+      <h2 id="settings-title">Settings</h2>
+    </header>
+    <div class="dialog-body">
+      <fieldset class="field">
+        <legend>Timers (minutes)</legend>
+        <div class="trio">
+          <label class="num num-focus"><span>Focus</span><input type="number" id="s-focus" min="1" max="180" step="1" inputmode="numeric"></label>
+          <label class="num num-short"><span>Short break</span><input type="number" id="s-short" min="1" max="60" step="1" inputmode="numeric"></label>
+          <label class="num num-long"><span>Long break</span><input type="number" id="s-long" min="1" max="90" step="1" inputmode="numeric"></label>
+        </div>
+        <div class="row">
+          <label for="s-interval">Long break after every</label>
+          <span class="suffixed"><input type="number" id="s-interval" min="2" max="12" step="1" inputmode="numeric"> focus sessions</span>
+        </div>
+        <div class="row">
+          <label for="s-goal">Daily goal</label>
+          <span class="suffixed"><input type="number" id="s-goal" min="1" max="30" step="1" inputmode="numeric"> tomatoes</span>
+        </div>
+        <label class="check"><input type="checkbox" id="s-autoBreak" switch><span>Start breaks automatically</span></label>
+        <label class="check"><input type="checkbox" id="s-autoFocus" switch><span>Start focus automatically after a break</span></label>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Alerts</legend>
+        <div class="segmented" id="s-sound">
+          <label><input type="radio" name="sound" value="chime"><span>Chime</span></label>
+          <label><input type="radio" name="sound" value="marimba"><span>Marimba</span></label>
+          <label><input type="radio" name="sound" value="bell"><span>Bell</span></label>
+          <label><input type="radio" name="sound" value="off"><span>Off</span></label>
+        </div>
+        <div class="row">
+          <label for="s-volume">Volume</label>
+          <input type="range" id="s-volume" min="0" max="1" step="0.05">
+        </div>
+        <label class="check"><input type="checkbox" id="s-notify" switch><span>Show a notification when a timer ends</span></label>
+        <p class="help" id="notify-help" hidden></p>
+        <label class="check"><input type="checkbox" id="s-wake" switch><span>Keep the screen awake while a timer runs</span></label>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Appearance</legend>
+        <div class="segmented" id="scheme">
+          <label><input type="radio" name="scheme" value="light dark"><span id="scheme-system">System</span></label>
+          <label><input type="radio" name="scheme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="scheme" value="dark"><span>Dark</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Your data</legend>
+        <p class="help">Your history is stored only in this browser.</p>
+        <div class="btn-row">
+          <button type="button" class="soft-btn danger" id="reset-today">Clear today</button>
+          <button type="button" class="soft-btn danger" id="reset-all">Clear all history</button>
+        </div>
+        <button type="button" class="soft-btn" id="install" hidden>Install app</button>
+      </fieldset>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button class="primary-btn">Done</button>
+    </form>
+  </dialog>
+
+  <!-- Stats -->
+  <dialog id="stats" aria-labelledby="stats-title" closedby="any">
+    <header class="dialog-head">
+      <h2 id="stats-title">Your stats</h2>
+    </header>
+    <div class="dialog-body">
+      <ul class="tiles">
+        <li><b id="st-today">0</b><span>today</span></li>
+        <li><b id="st-streak">0</b><span>day streak</span></li>
+        <li><b id="st-week">0h</b><span>focused this week</span></li>
+        <li><b id="st-total">0</b><span>all time</span></li>
+      </ul>
+      <h3 class="chart-title">Last 7 days</h3>
+      <ol class="bars" id="bars"></ol>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button class="primary-btn" autofocus>Close</button>
+    </form>
+  </dialog>
+
+  <!-- About -->
+  <dialog id="about" aria-labelledby="about-title" closedby="any">
+    <header class="dialog-head">
+      <h2 id="about-title">About Pomo</h2>
+    </header>
+    <div class="dialog-body about">
+      <section>
+        <h3>How it works</h3>
+        <p>The Pomodoro Technique is simple: pick one thing, focus on it for 25 minutes, then take a 5-minute break. After four rounds, take a longer one. Every finished focus session adds a tomato to today's harvest.</p>
+      </section>
+      <section>
+        <h3>Keyboard shortcuts</h3>
+        <ul class="keys">
+          <li><kbd>Space</kbd> Start or pause</li>
+          <li><kbd>R</kbd> Restart the timer</li>
+          <li><kbd>S</kbd> Skip to the next one</li>
+          <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Focus, short break, long break</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Private and offline</h3>
+        <p>Pomo works without a connection and can be installed as an app. Your history never leaves this device.</p>
+      </section>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button class="primary-btn" autofocus>Got it</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title" closedby="any">
+    <div class="dialog-body">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button class="soft-btn" value="cancel">Cancel</button>
+      <button class="primary-btn danger" value="ok" id="confirm-ok">Clear</button>
+    </form>
+  </dialog>
+</body>
+</html>

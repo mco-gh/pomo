@@ -1,0 +1,20 @@
+{
+  "id": "/pomo/",
+  "name": "Pomo",
+  "short_name": "Pomo",
+  "description": "A cheerful Pomodoro timer: focus, take a break, grow a harvest of tomatoes. Works offline.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffe3dc",
+  "theme_color": "#ff4d4f",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
