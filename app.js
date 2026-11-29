@@ -267,6 +267,8 @@ document.addEventListener('visibilitychange', () => {
 // ---- Controls ----
 $('go').addEventListener('click', () => (state.status === 'running' ? pause() : start()));
 $('reset').addEventListener('click', restart);
+// The whole dial is a big start/pause target too (the Start button covers keyboard users).
+dial.addEventListener('click', () => $('go').click());
 $('skip').addEventListener('click', () => { unlock(); next({ completed: false }); });
 $('modes').addEventListener('change', (e) => setMode(e.target.value));
 

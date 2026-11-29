@@ -131,6 +131,12 @@ main {
   inline-size: var(--size); block-size: var(--size); margin-block: 0.4rem;
 }
 .dial > * { grid-area: 1 / 1; }
+.dial { cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) {
+  .dial { transition: scale 0.2s cubic-bezier(.3,1.6,.5,1); }
+  .dial:hover { scale: 1.015; }
+  .dial:active { scale: 0.97; transition-duration: 0.08s; }
+}
 
 progress.ring {
   appearance: none; -webkit-appearance: none;
