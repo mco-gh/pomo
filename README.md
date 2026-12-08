@@ -27,6 +27,8 @@ no login. Settings and history live in the browser's localStorage.
 - `index.html`, `styles.css`, `app.js`: the app.
 - `sound.js`: alert sounds. `confetti.js`: the celebration.
 - `sw.js`: offline cache. Bump `VERSION` whenever a cached file changes.
+- `og.png`: the link-preview image for social media, rendered from
+  `build/og/card.html` by `build/og/render.sh` (headless Chrome).
 - `build/icons/render.sh`: renders the PNG icons from `icons/icon.svg` and
   `build/icons/full-bleed.svg` with headless Chrome.
 

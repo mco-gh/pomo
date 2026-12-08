@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- The link-preview image (og.png, 1200x630). Render with: bash build/og/render.sh -->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden; position: relative;
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: #2b1a20;
+    background: linear-gradient(165deg, #ffc3b9, #ffe0c9 55%, #ffeaa8);
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.65; }
+  .b1 { background: #ff4d4f; width: 560px; height: 560px; left: -220px; top: -260px; }
+  .b2 { background: #ffcf3f; width: 620px; height: 620px; right: -240px; bottom: -330px; }
+  .b3 { background: #ff8f3c; width: 360px; height: 360px; left: 420px; top: 320px; opacity: 0.4; }
+  .wrap { position: absolute; inset: 0; display: flex; align-items: center; gap: 64px; padding: 0 80px 0 90px; }
+
+  .dial { position: relative; flex: none; width: 430px; height: 430px; display: grid; place-items: center; }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(#ffcf3f, #ff8f3c 32%, #ff4d4f 64%, rgb(255 255 255 / 0.55) 0);
+    mask: radial-gradient(closest-side, transparent calc(100% - 34px), #000 calc(100% - 33px));
+    filter: drop-shadow(0 10px 24px rgb(255 77 79 / 0.35));
+  }
+  .cap, .knob { position: absolute; width: 34px; height: 34px; border-radius: 50%; }
+  .cap { background: #ffcf3f; left: 198px; top: 0; }
+  .knob-track { position: absolute; inset: 0; rotate: 230deg; }
+  .knob { left: 198px; top: 0; background: #fff; box-shadow: 0 0 0 6px #ff4d4f, 0 0 20px 6px rgb(255 77 79 / 0.55); scale: 0.82; }
+  .face {
+    width: 334px; height: 334px; border-radius: 50%; background: rgb(255 255 255 / 0.82);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 1px 2px rgb(60 20 30 / 0.08), 0 14px 34px -12px rgb(255 77 79 / 0.5);
+  }
+  .face svg { width: 128px; margin-top: -10px; }
+  .time { font-size: 92px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .label { margin-top: 6px; font-size: 21px; font-weight: 700; letter-spacing: 0.12em; color: #d6343a; }
+
+  .text { display: flex; flex-direction: column; gap: 22px; }
+  h1 { margin: 0; font-size: 116px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; }
+  .tag { margin: 0; font-size: 42px; font-weight: 700; line-height: 1.15; color: #5a3a42; }
+  .pills { display: flex; gap: 10px; }
+  .pills span { padding: 10px 18px; border-radius: 999px; font-size: 22px; font-weight: 700; background: rgb(255 255 255 / 0.7); color: #6b4e55; }
+  .pills .on { background: linear-gradient(135deg, #ff4d4f, #ff8f3c); color: #fff; }
+  .basket { display: flex; gap: 8px; }
+  .basket svg { width: 46px; height: 46px; }
+  .basket .empty { opacity: 0.25; filter: grayscale(1); }
+  .url { font-size: 26px; font-weight: 800; color: #d6343a; letter-spacing: 0.01em; }
+</style>
+<body>
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <div class="wrap">
+    <div class="dial">
+      <div class="ring"></div>
+      <span class="cap"></span>
+      <div class="knob-track"><span class="knob"></span></div>
+      <div class="face">
+        <svg viewBox="0 0 120 110">
+          <defs>
+            <radialGradient id="tom" cx="38%" cy="34%" r="75%">
+              <stop offset="0" stop-color="#ff8a7a"/><stop offset=".55" stop-color="#ff4d4f"/><stop offset="1" stop-color="#d7263d"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="104" rx="30" ry="4" fill="rgb(43 26 32 / .16)"/>
+          <path d="M60 26C33 26 12 43 12 65c0 22 20 36 48 36s48-14 48-36c0-22-21-39-48-39Z" fill="url(#tom)"/>
+          <ellipse cx="36" cy="48" rx="9" ry="5" fill="#fff" opacity=".45" transform="rotate(-32 36 48)"/>
+          <g fill="#2fb36d">
+            <path d="M60 30c-8-9-20-10-27-5 8 1 14 5 18 10Z"/><path d="M60 30c8-9 20-10 27-5-8 1-14 5-18 10Z"/><path d="M60 31c-3-6-1-12 4-16-1 5 0 10 2 15Z"/>
+          </g>
+          <path d="M60 22v-9" stroke="#2fb36d" stroke-width="5" stroke-linecap="round"/>
+          <g fill="#ffb3b3" opacity=".8"><ellipse cx="34" cy="72" rx="7" ry="4"/><ellipse cx="86" cy="72" rx="7" ry="4"/></g>
+          <g fill="#3a1a1e"><ellipse cx="46" cy="61" rx="5" ry="6.5"/><ellipse cx="74" cy="61" rx="5" ry="6.5"/></g>
+          <g fill="#fff"><circle cx="47.6" cy="58.6" r="1.8"/><circle cx="75.6" cy="58.6" r="1.8"/></g>
+          <path d="M54 76q6 5 12 0" fill="none" stroke="#3a1a1e" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="time">17:42</div>
+        <div class="label">FOCUS #3</div>
+      </div>
+    </div>
+    <div class="text">
+      <h1>Pomo</h1>
+      <p class="tag">A cheerful Pomodoro timer.<br>Focus, take a break, grow&nbsp;tomatoes.</p>
+      <div class="pills"><span class="on">🍅 Focus</span><span>☕ Short break</span><span>🌴 Long break</span></div>
+      <div class="basket" id="basket"></div>
+      <div class="url">mco.dev/pomo</div>
+    </div>
+  </div>
+  <script>
+    const t = '<svg viewBox="0 0 32 32"><path d="M16 8.5c-6.6 0-12 4.4-12 10.4S9.4 29 16 29s12-4.1 12-10.1S22.6 8.5 16 8.5Z" fill="#ff4d4f"/><path d="M16 6v4.2M16 9.5c-2.2-2.4-5.3-2.6-7-1.6 2 .4 3.6 1.6 4.4 3M16 9.5c2.2-2.4 5.3-2.6 7-1.6-2 .4-3.6 1.6-4.4 3" fill="none" stroke="#2fb36d" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="10.5" cy="15.5" rx="2.4" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-30 10.5 15.5)"/></svg>';
+    document.getElementById('basket').innerHTML = Array.from({ length: 8 }, (_, i) => i < 3 ? t : t.replace('<svg', '<svg class="empty"')).join('');
+  </script>
+</body>
