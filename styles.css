@@ -99,6 +99,8 @@ button { cursor: pointer; }
 .icon-btn:hover { background: var(--card-solid); }
 .icon-btn:active { scale: 0.94; }
 .icon-btn svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn .gh { fill: currentColor; stroke: none; }
+@media (max-width: 22rem) { .topbar { gap: .5rem; } .header-actions { gap: .25rem; } }
 
 /* Main */
 main {
