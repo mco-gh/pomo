@@ -1,13 +1,12 @@
 import { unlock, play, pop } from './sound.js';
 import { burst } from './confetti.js';
+import { languagePicker, locale, num, startLanguage, t, tn } from './i18n.js';
+
+startLanguage('pomo:lang');
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { settings: 'pomo:settings', state: 'pomo:state', log: 'pomo:log', task: 'pomo:task', scheme: 'pomo:scheme' };
-const MODES = {
-  focus: { label: 'Focus', title: 'Focus' },
-  short: { label: 'Short break', title: 'Break' },
-  long: { label: 'Long break', title: 'Long break' },
-};
+const MODES = ['focus', 'short', 'long'];
 const COLORS = {
   focus: ['#ff4d4f', '#ff8f3c', '#ffcf3f', '#ff7eb6', '#2fb36d'],
   short: ['#12b886', '#22c3e6', '#b5e86a', '#ffcf3f', '#ff7eb6'],
@@ -36,7 +35,7 @@ const remaining = () => (state.status === 'running' ? Math.max(0, state.endAt - 
 const persist = () => save(KEYS.state, state);
 
 // ---- Dates and history ----
-const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const dayKey = (time) => { const d = new Date(time); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const todayCount = () => { const k = dayKey(Date.now()); return log.filter((e) => dayKey(e.at) === k).length; };
 function streak() {
   const days = new Set(log.map((e) => dayKey(e.at)));
@@ -55,30 +54,18 @@ const fmt = (ms) => {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
 
+// How many messages there are to choose from, as msg.<mode>.<status>.1 and so on in languages/.
 const MESSAGES = {
-  focus: {
-    idle: ['Ready when you are.', 'One thing at a time. Pick it, then press Start.', 'Small steps, big harvest.'],
-    running: ["Deep focus. You've got this.", 'Stay with it. Distractions can wait.', 'In the zone. 🍅', 'Every minute counts.'],
-    paused: ['Paused. Take a breath, then dive back in.'],
-  },
-  short: {
-    idle: ['Nice work! Time for a little break.'],
-    running: ['Stretch, sip some water, look out a window.', 'Roll your shoulders. Blink a few times.', 'Breathe in… and out.'],
-    paused: ['Break paused.'],
-  },
-  long: {
-    idle: ['You earned a long break. 🌴'],
-    running: ['Go for a walk. Grab a snack. Rest your eyes.', 'Recharge. Your brain is filing everything away.'],
-    paused: ['Long break paused.'],
-  },
+  focus: { idle: 3, running: 4, paused: 1 },
+  short: { idle: 1, running: 3, paused: 1 },
+  long: { idle: 1, running: 2, paused: 1 },
 };
 let messageKey = '';
 function updateMessage() {
   const key = `${state.mode}:${state.status}`;
   if (key === messageKey) return;
   messageKey = key;
-  const options = MESSAGES[state.mode][state.status];
-  $('message').textContent = options[Math.floor(Math.random() * options.length)];
+  $('message').textContent = t(`msg.${key.replace(':', '.')}.${1 + Math.floor(Math.random() * MESSAGES[state.mode][state.status])}`);
 }
 
 function renderTime() {
@@ -88,9 +75,10 @@ function renderTime() {
   const time = fmt(left);
   $('time').textContent = time;
   ring.value = done;
-  ring.setAttribute('aria-valuetext', `${time} left`);
+  ring.setAttribute('aria-valuetext', t('time.left', { time }));
   dial.style.setProperty('--value', done);
-  document.title = state.status === 'idle' ? 'Pomo — a cheerful Pomodoro timer' : `${time} · ${MODES[state.mode].title}${state.status === 'paused' ? ' (paused)' : ''}`;
+  document.title = state.status === 'idle' ? t('title')
+    : state.status === 'paused' ? t('tabTitle.paused', { time, mode: t(`tabTitle.${state.mode}`) }) : `${time} · ${t(`tabTitle.${state.mode}`)}`;
 }
 
 const TOMATO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8.5c-6.6 0-12 4.4-12 10.4S9.4 29 16 29s12-4.1 12-10.1S22.6 8.5 16 8.5Z" fill="#ff4d4f"/><path d="M16 6v4.2M16 9.5c-2.2-2.4-5.3-2.6-7-1.6 2 .4 3.6 1.6 4.4 3M16 9.5c2.2-2.4 5.3-2.6 7-1.6-2 .4-3.6 1.6-4.4 3" fill="none" stroke="#2fb36d" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="10.5" cy="15.5" rx="2.4" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-30 10.5 15.5)"/></svg>';
@@ -111,8 +99,8 @@ function renderHarvest(fresh = false) {
   const inCycle = state.cycle % n;
   const dots = Array.from({ length: n }, (_, i) => `<i class="${i < inCycle ? 'on' : ''}"></i>`).join('');
   const toGo = n - inCycle;
-  const goalText = count >= settings.goal ? ` · Goal reached! 🎉` : '';
-  $('cycle-text').innerHTML = `<span class="dots" aria-hidden="true">${dots}</span><span>${toGo === 1 ? 'Long break after this one' : `${toGo} more until a long break`}${goalText}</span>`;
+  const goalText = count >= settings.goal ? ` · ${t('goal.reached')}` : '';
+  $('cycle-text').innerHTML = `<span class="dots" aria-hidden="true">${dots}</span><span>${toGo === 1 ? t('cycle.last') : t('cycle.more', { n: toGo })}${goalText}</span>`;
 }
 
 function render() {
@@ -120,9 +108,9 @@ function render() {
   document.body.dataset.status = state.status;
   for (const input of document.querySelectorAll('input[name="mode"]')) input.checked = input.value === state.mode;
   const focusNo = (state.cycle % settings.interval) + 1;
-  $('label').textContent = state.mode === 'focus' ? `Focus #${focusNo}` : MODES[state.mode].label;
-  $('go-text').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Start';
-  $('go').setAttribute('aria-label', `${$('go-text').textContent} (Space)`);
+  $('label').textContent = state.mode === 'focus' ? t('mode.focusNo', { n: focusNo }) : t(`mode.${state.mode}`);
+  $('go-text').textContent = t(state.status === 'running' ? 'pause' : state.status === 'paused' ? 'resume' : 'start');
+  $('go').setAttribute('aria-label', t('go.label', { action: $('go-text').textContent }));
   updateMessage();
   renderTime();
   renderHarvest();
@@ -234,10 +222,10 @@ function finish({ quiet = false } = {}) {
 async function notify(finishedMode) {
   if (!settings.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
   if (!document.hidden && document.hasFocus()) return;
-  const title = finishedMode === 'focus' ? '🍅 Focus session done!' : '⏰ Break is over';
+  const title = t(finishedMode === 'focus' ? 'notify.focusDone' : 'notify.breakDone');
   const body = finishedMode === 'focus'
-    ? `Time for a ${state.mode === 'long' ? 'long ' : ''}break. ${todayCount()} today.`
-    : 'Ready for another round of focus?';
+    ? t(state.mode === 'long' ? 'notify.long' : 'notify.short', { n: todayCount() })
+    : t('notify.again');
   const options = { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'pomo', renotify: true };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
@@ -324,13 +312,13 @@ function renderStats() {
   const weekMin = log.filter((e) => e.at >= days[0].d.getTime()).reduce((sum, e) => sum + e.min, 0);
   $('st-today').textContent = todayCount();
   $('st-streak').textContent = streak();
-  $('st-week').textContent = weekMin >= 60 ? `${(weekMin / 60).toFixed(weekMin % 60 ? 1 : 0)}h` : `${weekMin}m`;
+  $('st-week').textContent = weekMin >= 60 ? t('stats.hours', { n: num(weekMin / 60, { minimumFractionDigits: weekMin % 60 ? 1 : 0, maximumFractionDigits: 1 }) }) : t('stats.minutes', { n: weekMin });
   $('st-total').textContent = log.length;
   const max = Math.max(settings.goal, ...days.map((x) => x.n));
   $('bars').innerHTML = days.map(({ d, n, today }) => {
-    const label = today ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' });
-    const full = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-    return `<li class="${today ? 'today' : ''}" aria-label="${full}: ${n} pomodoro${n === 1 ? '' : 's'}">
+    const label = today ? t('stats.dayToday') : d.toLocaleDateString(locale(), { weekday: 'short' });
+    const full = d.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' });
+    return `<li class="${today ? 'today' : ''}" aria-label="${tn('stats.bar', n, { day: full })}">
       <span class="n" aria-hidden="true">${n}</span>
       <span class="bar" style="block-size:${(n / max) * 100}%" aria-hidden="true"></span>
       <span class="d" aria-hidden="true">${label}</span></li>`;
@@ -357,7 +345,7 @@ for (const [k, [min, max]] of Object.entries(NUMS)) {
     settings[k] = Number.isFinite(v) && v > 0 ? Math.min(max, Math.max(min, v)) : DEFAULTS[k];
     e.target.value = settings[k];
     saveSettings();
-    if (k in MODES && state.status === 'idle' && state.mode === k) state.left = duration();
+    if (MODES.includes(k) && state.status === 'idle' && state.mode === k) state.left = duration();
     persist();
     shown = -1;
     render();
@@ -377,9 +365,9 @@ for (const k of CHECKS) {
 }
 function updateNotifyHelp() {
   const help = $('notify-help');
-  if (!('Notification' in window)) { help.textContent = "This browser can't show notifications."; help.hidden = false; $('s-notify').disabled = true; return; }
+  if (!('Notification' in window)) { help.textContent = t('set.notifyNone'); help.hidden = false; $('s-notify').disabled = true; return; }
   help.hidden = Notification.permission !== 'denied';
-  help.textContent = 'Notifications are blocked for this site. Allow them in your browser settings to turn this on.';
+  help.textContent = t('set.notifyBlocked');
   $('s-notify').disabled = Notification.permission === 'denied';
 }
 $('s-sound').addEventListener('change', (e) => {
@@ -397,7 +385,7 @@ $('s-volume').addEventListener('change', (e) => {
 });
 
 $('reset-today').addEventListener('click', async () => {
-  if (!(await confirmBox('Clear today?', "This removes today's tomatoes from your history."))) return;
+  if (!(await confirmBox(t('clear.todayAsk'), t('clear.todayText')))) return;
   const k = dayKey(Date.now());
   log = log.filter((e) => dayKey(e.at) !== k);
   save(KEYS.log, log);
@@ -405,7 +393,7 @@ $('reset-today').addEventListener('click', async () => {
   render();
 });
 $('reset-all').addEventListener('click', async () => {
-  if (!(await confirmBox('Clear all history?', 'Every tomato, streak and stat will be gone for good.'))) return;
+  if (!(await confirmBox(t('clear.allAsk'), t('clear.allText')))) return;
   log = [];
   save(KEYS.log, log);
   state.cycle = 0;
@@ -425,7 +413,7 @@ function setScheme(value) {
 function syncScheme() {
   const value = ['light', 'dark'].includes(schemeMeta.content) ? schemeMeta.content : 'light dark';
   for (const input of document.querySelectorAll('input[name="scheme"]')) input.checked = input.value === value;
-  $('scheme-system').textContent = `System (${darkQuery.matches ? 'dark' : 'light'})`;
+  $('scheme-system').textContent = t(darkQuery.matches ? 'scheme.systemDark' : 'scheme.systemLight');
 }
 $('scheme').addEventListener('change', (e) => setScheme(e.target.value));
 darkQuery.addEventListener('change', syncScheme);
@@ -461,8 +449,16 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
+// ---- Language ----
+languagePicker($('lang'), () => {
+  messageKey = '';
+  render();
+  syncScheme();
+  updateNotifyHelp();
+});
+
 // ---- Boot ----
-if (!MODES[state.mode]) state.mode = 'focus';
+if (!MODES.includes(state.mode)) state.mode = 'focus';
 if (state.status === 'running' && Date.now() >= state.endAt) {
   // The timer ran out while the page was closed: count it, quietly.
   finish({ quiet: Date.now() - state.endAt > 60000 });

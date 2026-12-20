@@ -101,7 +101,7 @@ button { cursor: pointer; }
 .icon-btn:active { scale: 0.94; }
 .icon-btn svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn .gh { fill: currentColor; stroke: none; }
-@media (max-width: 22rem) { .topbar { gap: .5rem; } .header-actions { gap: .25rem; } }
+@media (max-width: 24.5rem) { .topbar { gap: .5rem; } .header-actions { gap: .25rem; } }
 
 /* Main */
 main {
@@ -372,3 +372,11 @@ kbd { display: inline-block; min-inline-size: 1.8em; padding: 0.1em 0.45em; bord
   .controls { gap: 0.8rem; }
   .go-btn { min-inline-size: 9rem; block-size: 3.8rem; font-size: 1.25rem; }
 }
+
+/* ---- Language ---- */
+/* Set by index.html until i18n.js has put the page into the reader's language. If it never
+   does, show the English after all. */
+.translating body { visibility: hidden; animation: reveal 0s 2s forwards; }
+@keyframes reveal { to { visibility: visible; } }
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.lang-row select { min-block-size: 44px; padding: 0 0.7rem; border: 1px solid light-dark(#8b8798, #7b7690); border-radius: 12px; background: light-dark(#fff, #25222f); color: light-dark(#222, #f3f1f8); font: inherit; font-weight: 500; }

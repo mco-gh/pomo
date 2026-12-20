@@ -21,11 +21,14 @@ no login. Settings and history live in the browser's localStorage.
   notifications, and a screen wake lock while a timer runs.
 - Keyboard shortcuts: Space (start/pause), R (restart), S (skip), 1/2/3 (modes).
 - Light (default), Dark or System appearance.
+- English, French, Spanish and German, following the browser until you choose in Settings.
 
 ## Files
 
 - `index.html`, `styles.css`, `app.js`: the app.
 - `sound.js`: alert sounds. `confetti.js`: the celebration.
+- `languages/`: all the text, in English, French, Spanish and German. `i18n.js` puts it on the page.
+- `build/check-i18n.mjs`: finds missing or mismatched translations. Run it after changing any text.
 - `sw.js`: offline cache. Bump `VERSION` whenever a cached file changes.
 - `og.png`: the link-preview image for social media, rendered from
   `build/og/card.html` by `build/og/render.sh` (headless Chrome).

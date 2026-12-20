@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Pomo — a cheerful Pomodoro timer</title>
+  <title data-i18n="title">Pomo — a cheerful Pomodoro timer</title>
   <meta name="description" content="A colorful Pomodoro timer: focus for 25 minutes, take a break, grow a little harvest of tomatoes every day. Works offline; everything stays on your device.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pomo">
@@ -19,6 +19,10 @@
   <meta name="color-scheme" content="light">
   <script>
     try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('pomo:scheme')) ?? 'light'; } catch {}
+  </script>
+  <script>
+    // In another language, keep the English text out of sight until i18n.js has replaced it.
+    try { if (!/^"?en/i.test(new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('pomo:lang') ?? navigator.language)) document.documentElement.classList.add('translating'); } catch {}
   </script>
   <meta name="theme-color" content="#ffe3dc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1a1014" media="(prefers-color-scheme: dark)">
@@ -44,38 +48,38 @@
           <path d="M16 6v4.2M16 9.5c-2.2-2.4-5.3-2.6-7-1.6 2 .4 3.6 1.6 4.4 3M16 9.5c2.2-2.4 5.3-2.6 7-1.6-2 .4-3.6 1.6-4.4 3" fill="none" stroke="#2fb36d" stroke-width="2.2" stroke-linecap="round"/>
           <ellipse cx="10.5" cy="15.5" rx="2.4" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-30 10.5 15.5)"/>
         </svg>
-        <span>Pomo</span>
+        <span translate="no">Pomo</span>
       </a>
-      <p class="credit">Made with ❤️ by <a href="https://mco.dev/">Marc</a><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All apps</a><a class="apps-link" href="https://mco.dev/privacy/#pomo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg>Privacy</a></span></p>
+      <p class="credit"><span data-i18n-link="credit">Made with ❤️ by <a href="https://mco.dev/about" translate="no">Marc</a></span><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span data-i18n="nav.apps">All apps</span></a><a class="apps-link" href="https://mco.dev/privacy/#pomo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg><span data-i18n="nav.privacy">Privacy</span></a></span></p>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" type="button" id="open-stats" aria-label="Your stats" title="Your stats">
+      <button data-i18n-label="stats" data-i18n-title="stats" class="icon-btn" type="button" id="open-stats" aria-label="Your stats" title="Your stats">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>
       </button>
-      <button class="icon-btn" type="button" id="open-about" aria-label="About" title="About">
+      <button data-i18n-label="nav.about" data-i18n-title="nav.about" class="icon-btn" type="button" id="open-about" aria-label="About" title="About">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r="0.6" fill="currentColor"/></svg>
       </button>
-      <a class="icon-btn" href="https://github.com/mco-gh/pomo" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
+      <a data-i18n-label="nav.source" data-i18n-title="nav.source" class="icon-btn" href="https://github.com/mco-gh/pomo" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.2.65-.46v-1.6c-2.64.57-3.2-1.27-3.2-1.27-.43-1.1-1.06-1.4-1.06-1.4-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.22 1.03 2.76.79.09-.62.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.7 0-1.04.37-1.89.98-2.55-.1-.24-.42-1.21.09-2.52 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.6-.97 2.6-.97.52 1.31.2 2.28.1 2.52.61.66.98 1.51.98 2.55 0 3.66-2.23 4.46-4.35 4.7.34.29.65.87.65 1.76v2.6c0 .26.17.56.66.46A9.5 9.5 0 0 0 12 2.5z"/></svg>
       </a>
-      <button class="icon-btn" type="button" id="open-settings" aria-label="Settings" title="Settings">
+      <button data-i18n-label="settings" data-i18n-title="settings" class="icon-btn" type="button" id="open-settings" aria-label="Settings" title="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M6 14.5v5" /><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </button>
     </div>
   </header>
 
   <main id="main">
-    <h1 class="visually-hidden">Pomo timer</h1>
+    <h1 data-i18n="heading" class="visually-hidden">Pomo timer</h1>
 
     <fieldset class="modes" id="modes">
-      <legend class="visually-hidden">Timer</legend>
-      <label><input type="radio" name="mode" value="focus" checked><span>🍅 Focus</span></label>
-      <label><input type="radio" name="mode" value="short"><span>☕ Short break</span></label>
-      <label><input type="radio" name="mode" value="long"><span>🌴 Long break</span></label>
+      <legend data-i18n="timer" class="visually-hidden">Timer</legend>
+      <label><input type="radio" name="mode" value="focus" checked><span data-i18n="tab.focus">🍅 Focus</span></label>
+      <label><input type="radio" name="mode" value="short"><span data-i18n="tab.short">☕ Short break</span></label>
+      <label><input type="radio" name="mode" value="long"><span data-i18n="tab.long">🌴 Long break</span></label>
     </fieldset>
 
     <div class="dial" id="dial">
-      <progress class="ring" id="ring" max="1000" value="0" aria-label="Time elapsed"></progress>
+      <progress data-i18n-label="elapsed" class="ring" id="ring" max="1000" value="0" aria-label="Time elapsed"></progress>
       <div class="knob-track" aria-hidden="true"><span class="knob"></span></div>
       <div class="face" aria-hidden="true">
         <svg class="mascot" id="mascot" viewBox="0 0 120 110">
@@ -117,157 +121,161 @@
           </g>
         </svg>
         <div class="time" id="time">25:00</div>
-        <div class="label" id="label">Focus</div>
+        <div data-i18n="mode.focus" class="label" id="label">Focus</div>
       </div>
     </div>
 
     <div class="controls">
-      <button class="round-btn" type="button" id="reset" aria-label="Restart this timer" title="Restart (R)">
+      <button data-i18n-title="restart.title" data-i18n-label="restart" class="round-btn" type="button" id="reset" aria-label="Restart this timer" title="Restart (R)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
       </button>
       <button class="go-btn" type="button" id="go">
         <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>
         <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
-        <span id="go-text">Start</span>
+        <span data-i18n="start" id="go-text">Start</span>
       </button>
-      <button class="round-btn" type="button" id="skip" aria-label="Skip to the next timer" title="Skip (S)">
+      <button data-i18n-title="skip.title" data-i18n-label="skip" class="round-btn" type="button" id="skip" aria-label="Skip to the next timer" title="Skip (S)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13L14 12Z"/><path d="M18 5v14"/></svg>
       </button>
     </div>
 
-    <p class="message" id="message" aria-live="polite">Ready when you are.</p>
+    <p data-i18n="msg.focus.idle.1" class="message" id="message" aria-live="polite">Ready when you are.</p>
 
     <label class="task">
-      <span class="visually-hidden">What are you working on?</span>
+      <span data-i18n="task" class="visually-hidden">What are you working on?</span>
       <span class="task-icon" aria-hidden="true">✏️</span>
-      <input type="text" id="task" placeholder="What are you working on?" maxlength="80" autocomplete="off" enterkeyhint="done">
+      <input data-i18n-placeholder="task" type="text" id="task" placeholder="What are you working on?" maxlength="80" autocomplete="off" enterkeyhint="done">
     </label>
 
     <section class="harvest" aria-labelledby="h-harvest">
       <div class="harvest-head">
-        <h2 id="h-harvest">Today's harvest</h2>
-        <p class="harvest-count"><b id="today-count">0</b> of <span id="goal">8</span></p>
+        <h2 data-i18n="harvest" id="h-harvest">Today's harvest</h2>
+        <p class="harvest-count"><b id="today-count">0</b> <span data-i18n="harvest.of">of</span> <span id="goal">8</span></p>
       </div>
-      <ol class="basket" id="basket" aria-label="Pomodoros finished today"></ol>
+      <ol data-i18n-label="harvest.label" class="basket" id="basket" aria-label="Pomodoros finished today"></ol>
       <p class="cycle" id="cycle-text"></p>
     </section>
   </main>
 
-  <footer class="foot">© 2026 Marc Cohen</footer>
+  <footer class="foot" translate="no">© 2026 Marc Cohen</footer>
 
   <!-- Settings -->
   <dialog id="settings" aria-labelledby="settings-title" closedby="any">
     <header class="dialog-head">
-      <h2 id="settings-title">Settings</h2>
+      <h2 data-i18n="settings" id="settings-title">Settings</h2>
     </header>
     <div class="dialog-body">
       <fieldset class="field">
-        <legend>Timers (minutes)</legend>
+        <legend data-i18n="set.timers">Timers (minutes)</legend>
         <div class="trio">
-          <label class="num num-focus"><span>Focus</span><input type="number" id="s-focus" min="1" max="180" step="1" inputmode="numeric"></label>
-          <label class="num num-short"><span>Short break</span><input type="number" id="s-short" min="1" max="60" step="1" inputmode="numeric"></label>
-          <label class="num num-long"><span>Long break</span><input type="number" id="s-long" min="1" max="90" step="1" inputmode="numeric"></label>
+          <label class="num num-focus"><span data-i18n="mode.focus">Focus</span><input type="number" id="s-focus" min="1" max="180" step="1" inputmode="numeric"></label>
+          <label class="num num-short"><span data-i18n="mode.short">Short break</span><input type="number" id="s-short" min="1" max="60" step="1" inputmode="numeric"></label>
+          <label class="num num-long"><span data-i18n="mode.long">Long break</span><input type="number" id="s-long" min="1" max="90" step="1" inputmode="numeric"></label>
         </div>
         <div class="row">
-          <label for="s-interval">Long break after every</label>
-          <span class="suffixed"><input type="number" id="s-interval" min="2" max="12" step="1" inputmode="numeric"> focus sessions</span>
+          <label data-i18n="set.interval" for="s-interval">Long break after every</label>
+          <span class="suffixed"><input type="number" id="s-interval" min="2" max="12" step="1" inputmode="numeric"> <span data-i18n="set.intervalUnit">focus sessions</span></span>
         </div>
         <div class="row">
-          <label for="s-goal">Daily goal</label>
-          <span class="suffixed"><input type="number" id="s-goal" min="1" max="30" step="1" inputmode="numeric"> tomatoes</span>
+          <label data-i18n="set.goal" for="s-goal">Daily goal</label>
+          <span class="suffixed"><input type="number" id="s-goal" min="1" max="30" step="1" inputmode="numeric"> <span data-i18n="set.goalUnit">tomatoes</span></span>
         </div>
-        <label class="check"><input type="checkbox" id="s-autoBreak" switch><span>Start breaks automatically</span></label>
-        <label class="check"><input type="checkbox" id="s-autoFocus" switch><span>Start focus automatically after a break</span></label>
+        <label class="check"><input type="checkbox" id="s-autoBreak" switch><span data-i18n="set.autoBreak">Start breaks automatically</span></label>
+        <label class="check"><input type="checkbox" id="s-autoFocus" switch><span data-i18n="set.autoFocus">Start focus automatically after a break</span></label>
       </fieldset>
 
       <fieldset class="field">
-        <legend>Alerts</legend>
+        <legend data-i18n="set.alerts">Alerts</legend>
         <div class="segmented" id="s-sound">
-          <label><input type="radio" name="sound" value="chime"><span>Chime</span></label>
-          <label><input type="radio" name="sound" value="marimba"><span>Marimba</span></label>
-          <label><input type="radio" name="sound" value="bell"><span>Bell</span></label>
-          <label><input type="radio" name="sound" value="off"><span>Off</span></label>
+          <label><input type="radio" name="sound" value="chime"><span data-i18n="sound.chime">Chime</span></label>
+          <label><input type="radio" name="sound" value="marimba"><span data-i18n="sound.marimba">Marimba</span></label>
+          <label><input type="radio" name="sound" value="bell"><span data-i18n="sound.bell">Bell</span></label>
+          <label><input type="radio" name="sound" value="off"><span data-i18n="sound.off">Off</span></label>
         </div>
         <div class="row">
-          <label for="s-volume">Volume</label>
+          <label data-i18n="set.volume" for="s-volume">Volume</label>
           <input type="range" id="s-volume" min="0" max="1" step="0.05">
         </div>
-        <label class="check"><input type="checkbox" id="s-notify" switch><span>Show a notification when a timer ends</span></label>
+        <label class="check"><input type="checkbox" id="s-notify" switch><span data-i18n="set.notify">Show a notification when a timer ends</span></label>
         <p class="help" id="notify-help" hidden></p>
-        <label class="check"><input type="checkbox" id="s-wake" switch><span>Keep the screen awake while a timer runs</span></label>
+        <label class="check"><input type="checkbox" id="s-wake" switch><span data-i18n="set.wake">Keep the screen awake while a timer runs</span></label>
       </fieldset>
 
+      <div class="lang-row">
+        <label for="lang" data-i18n="language">Language</label>
+        <select id="lang"></select>
+      </div>
       <fieldset class="field">
-        <legend>Appearance</legend>
+        <legend data-i18n="scheme">Appearance</legend>
         <div class="segmented" id="scheme">
-          <label><input type="radio" name="scheme" value="light dark"><span id="scheme-system">System</span></label>
-          <label><input type="radio" name="scheme" value="light"><span>Light</span></label>
-          <label><input type="radio" name="scheme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="scheme" value="light dark"><span data-i18n="scheme.system" id="scheme-system">System</span></label>
+          <label><input type="radio" name="scheme" value="light"><span data-i18n="scheme.light">Light</span></label>
+          <label><input type="radio" name="scheme" value="dark"><span data-i18n="scheme.dark">Dark</span></label>
         </div>
       </fieldset>
 
       <fieldset class="field">
-        <legend>Your data</legend>
-        <p class="help">Your history is stored only in this browser.</p>
+        <legend data-i18n="data">Your data</legend>
+        <p data-i18n="data.help" class="help">Your history is stored only in this browser.</p>
         <div class="btn-row">
-          <button type="button" class="soft-btn danger" id="reset-today">Clear today</button>
-          <button type="button" class="soft-btn danger" id="reset-all">Clear all history</button>
+          <button data-i18n="clear.today" type="button" class="soft-btn danger" id="reset-today">Clear today</button>
+          <button data-i18n="clear.all" type="button" class="soft-btn danger" id="reset-all">Clear all history</button>
         </div>
-        <button type="button" class="soft-btn" id="install" hidden>Install app</button>
-        <p class="help" id="install-tip" hidden><span>To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>, then “Add to Home Screen”.</span></p>
+        <button data-i18n="install" type="button" class="soft-btn" id="install" hidden>Install app</button>
+        <p class="help" id="install-tip" hidden><span data-i18n="install.tip1">To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span data-i18n="install.tip2">, then “Add to Home Screen”.</span></p>
       </fieldset>
     </div>
     <form method="dialog" class="dialog-foot">
-      <button class="primary-btn">Done</button>
+      <button data-i18n="done" class="primary-btn">Done</button>
     </form>
   </dialog>
 
   <!-- Stats -->
   <dialog id="stats" aria-labelledby="stats-title" closedby="any">
     <header class="dialog-head">
-      <h2 id="stats-title">Your stats</h2>
+      <h2 data-i18n="stats" id="stats-title">Your stats</h2>
     </header>
     <div class="dialog-body">
       <ul class="tiles">
-        <li><b id="st-today">0</b><span>today</span></li>
-        <li><b id="st-streak">0</b><span>day streak</span></li>
-        <li><b id="st-week">0h</b><span>focused this week</span></li>
-        <li><b id="st-total">0</b><span>all time</span></li>
+        <li><b id="st-today">0</b><span data-i18n="stats.today">today</span></li>
+        <li><b id="st-streak">0</b><span data-i18n="stats.streak">day streak</span></li>
+        <li><b id="st-week">0h</b><span data-i18n="stats.week">focused this week</span></li>
+        <li><b id="st-total">0</b><span data-i18n="stats.total">all time</span></li>
       </ul>
-      <h3 class="chart-title">Last 7 days</h3>
+      <h3 data-i18n="stats.last7" class="chart-title">Last 7 days</h3>
       <ol class="bars" id="bars"></ol>
     </div>
     <form method="dialog" class="dialog-foot">
-      <button class="primary-btn" autofocus>Close</button>
+      <button data-i18n="close" class="primary-btn" autofocus>Close</button>
     </form>
   </dialog>
 
   <!-- About -->
   <dialog id="about" aria-labelledby="about-title" closedby="any">
     <header class="dialog-head">
-      <h2 id="about-title">About Pomo</h2>
+      <h2 data-i18n="about.title" id="about-title">About Pomo</h2>
     </header>
     <div class="dialog-body about">
       <section>
-        <h3>How it works</h3>
-        <p>The Pomodoro Technique is simple: pick one thing, focus on it for 25 minutes, then take a 5-minute break. After four rounds, take a longer one. Every finished focus session adds a tomato to today's harvest.</p>
+        <h3 data-i18n="about.how">How it works</h3>
+        <p data-i18n="about.how1">The Pomodoro Technique is simple: pick one thing, focus on it for 25 minutes, then take a 5-minute break. After four rounds, take a longer one. Every finished focus session adds a tomato to today's harvest.</p>
       </section>
       <section>
-        <h3>Keyboard shortcuts</h3>
+        <h3 data-i18n="keys">Keyboard shortcuts</h3>
         <ul class="keys">
-          <li><kbd>Space</kbd> Start or pause</li>
-          <li><kbd>R</kbd> Restart the timer</li>
-          <li><kbd>S</kbd> Skip to the next one</li>
-          <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Focus, short break, long break</li>
+          <li data-i18n-html="keys.space"><kbd>Space</kbd> Start or pause</li>
+          <li data-i18n-html="keys.r"><kbd>R</kbd> Restart the timer</li>
+          <li data-i18n-html="keys.s"><kbd>S</kbd> Skip to the next one</li>
+          <li data-i18n-html="keys.123"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Focus, short break, long break</li>
         </ul>
       </section>
       <section>
-        <h3>Private and offline</h3>
-        <p>Pomo works without a connection and can be installed as an app. Your history never leaves this device.</p>
+        <h3 data-i18n="about.private">Private and offline</h3>
+        <p data-i18n="about.private1">Pomo works without a connection and can be installed as an app. Your history never leaves this device.</p>
       </section>
     </div>
     <form method="dialog" class="dialog-foot">
-      <button class="primary-btn" autofocus>Got it</button>
+      <button data-i18n="gotIt" class="primary-btn" autofocus>Got it</button>
     </form>
   </dialog>
 
@@ -277,8 +285,8 @@
       <p id="confirm-text"></p>
     </div>
     <form method="dialog" class="dialog-foot">
-      <button class="soft-btn" value="cancel">Cancel</button>
-      <button class="primary-btn danger" value="ok" id="confirm-ok">Clear</button>
+      <button data-i18n="cancel" class="soft-btn" value="cancel">Cancel</button>
+      <button data-i18n="clear.go" class="primary-btn danger" value="ok" id="confirm-ok">Clear</button>
     </form>
   </dialog>
 </body>
